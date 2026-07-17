@@ -4,7 +4,7 @@
  * 
  * @package WordPress
  * @subpackage MG Experience
- * @since 1.0.0
+ * @since 0.1.0
  */
 
 namespace MG\Experience\Includes;
@@ -19,7 +19,7 @@ class Filters {
     /**
 	 * Constructor.
 	 *
-	 * @since  1.0.0
+	 * @since  0.1.0
 	 * @access public
 	 *
 	 * @return void

@@ -4,7 +4,7 @@
  *
  * @package WordPress
  * @subpackage MG Experience
- * @since 1.0.0
+ * @since 0.1.0
  */
 
 namespace MG\Experience;
@@ -19,14 +19,14 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * Loads and registers plugin functionality through WordPress hooks.
  *
- * @since 1.0.0
+ * @since 0.1.0
  */
 final class Plugin {
 
 	/**
 	 * Registers functionality with WordPress hooks.
 	 *
-	 * @since  1.0.0
+	 * @since  0.1.0
 	 * @access public
 	 *
 	 * @return void
@@ -43,19 +43,21 @@ final class Plugin {
 	/**
 	 * Registers the individual services of the plugin.
 	 *
-	 * @since  1.0.0
+	 * @since  0.1.0
 	 * @access public
 	 *
 	 * @return void
 	 */
 	public function register_services() {
-        new Includes\Actions();
+		new Includes\Actions();
+		new Includes\RestApiPrivacy();
+		new Includes\Breadcrumbs();
 	}
 
 	/**
 	 * Handles activation procedures during installation and updates.
 	 *
-	 * @since  1.0.0
+	 * @since  0.1.0
 	 * @access public
 	 *
 	 * @param bool $network_wide Optional. Whether the plugin is being enabled on
@@ -63,15 +65,21 @@ final class Plugin {
 	 *
 	 * @return void
 	 */
-	public function activate( $network_wide = false ) {}
+	public function activate( $network_wide = false ) {
+		$actions = new Includes\Actions();
+		$actions->register_content_types();
+		flush_rewrite_rules();
+	}
 
 	/**
 	 * Handles deactivation procedures.
 	 *
-	 * @since  1.0.0
+	 * @since  0.1.0
 	 * @access public
 	 *
 	 * @return void
 	 */
-	public function deactivate() {}
+	public function deactivate() {
+		flush_rewrite_rules();
+	}
 }

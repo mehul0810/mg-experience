@@ -2,36 +2,56 @@ name: Build Plugin Release
 
 on:
   release:
-    types: [released]
+    types: [published]
+
+permissions:
+  contents: write
 
 env:
-  PLUGIN_NAME: mg-experience
+  PLUGIN_SLUG: mg-experience
 
 jobs:
-  build:
-    name: Build Plugin Artifact
+  release:
+    name: Build and upload plugin ZIP
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - name: Check out repository
+        uses: actions/checkout@v4
 
-      - name: Install Composer dependencies
-        uses: php-actions/composer@v2
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
         with:
-          dev: no
+          php-version: '8.0'
+          coverage: none
+          tools: composer:v2
 
-      - name: Generate plugin artifact
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Verify release version
+        shell: bash
         run: |
-          rsync -rc --exclude-from="$GITHUB_WORKSPACE/.distignore" "$GITHUB_WORKSPACE/" release/ --delete --delete-excluded
-          cd "$GITHUB_WORKSPACE/release" || exit
-          zip -r "$GITHUB_WORKSPACE/${PLUGIN_NAME}.zip" .
+          tag_version="${GITHUB_REF_NAME#v}"
+          plugin_version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' mg-experience.php | head -n 1 | tr -d '\r')"
 
-      - name: Upload release asset
-        uses: actions/upload-release-asset@v1
+          if [[ "$tag_version" != "$plugin_version" ]]; then
+            echo "Release tag version ($tag_version) does not match plugin version ($plugin_version)."
+            exit 1
+          fi
+
+      - name: Build plugin ZIP
+        shell: bash
+        run: |
+          mkdir -p "dist/${PLUGIN_SLUG}"
+          rsync -a --delete --exclude-from=.distignore ./ "dist/${PLUGIN_SLUG}/"
+          cd dist
+          zip -qr "${PLUGIN_SLUG}.zip" "${PLUGIN_SLUG}"
+
+      - name: Upload ZIP to GitHub release
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: ${{ github.workspace }}/${{ env.PLUGIN_NAME }}.zip
-          asset_name: ${{ github.event.repository.name }}.zip
-          asset_content_type: application/zip
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${GITHUB_REF_NAME}" "dist/${PLUGIN_SLUG}.zip" --clobber

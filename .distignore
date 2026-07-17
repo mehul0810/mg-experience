@@ -1,0 +1,15 @@
+/.distignore
+/.git/
+/.github/
+/.gitignore
+/dist/
+/node_modules/
+/tests/
+/vendor/bin/
+/composer.json
+/composer.lock
+/phpcs.xml
+/phpcs.xml.dist
+/phpunit.xml
+/phpunit.xml.dist
+/README.md
