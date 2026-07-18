@@ -14,34 +14,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Supplies one BreadcrumbList node to the consolidated JSON-LD graph and adds
- * a visible trail only for the case-study archive, where the theme omits it.
+ * Supplies one BreadcrumbList node to the consolidated JSON-LD graph.
  */
 class Breadcrumbs {
-
-	/**
-	 * Connect breadcrumb functionality to WordPress.
-	 */
-	public function __construct() {
-		add_action( 'blocksy:hero:title:after', array( $this, 'render_archive_breadcrumbs' ) );
-	}
-
-	/**
-	 * Render the trail missing from the case-study archive title.
-	 *
-	 * @return void
-	 */
-	public function render_archive_breadcrumbs() {
-		if ( ! is_post_type_archive( 'case-studies' ) ) {
-			return;
-		}
-
-		if ( ! \WP_Block_Type_Registry::get_instance()->is_registered( 'blocksy/breadcrumbs' ) ) {
-			return;
-		}
-
-		echo do_blocks( '<!-- wp:blocksy/breadcrumbs {"style":{"spacing":{"margin":{"top":"var:preset|spacing|20"}}}} /-->' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Rendered by a registered dynamic block.
-	}
 
 	/**
 	 * Build a BreadcrumbList node from the same trail used by the visible block.

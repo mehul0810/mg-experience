@@ -2,6 +2,12 @@
 
 All notable changes to MG Experience are documented in this file.
 
+## [0.2.1] - 2026-07-18
+
+### Changed
+
+- MG Experience no longer injects a visible breadcrumb into the Case Studies archive; visible breadcrumb placement remains owned by the theme or page content, while `BreadcrumbList` JSON-LD remains enabled.
+
 ## [0.2.0] - 2026-07-18
 
 ### Added
@@ -24,5 +30,6 @@ All notable changes to MG Experience are documented in this file.
 
 - Established the current MG Experience plugin release line.
 
+[0.2.1]: https://github.com/mehul0810/mg-experience/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/mehul0810/mg-experience/compare/0.1.0...0.2.0
 [0.1.0]: https://github.com/mehul0810/mg-experience/releases/tag/0.1.0

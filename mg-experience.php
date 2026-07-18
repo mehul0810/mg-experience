@@ -2,7 +2,7 @@
 /**
  * Plugin Name: MG Experience
  * Description: A plugin to manage the MG Experience.
- * Version: 0.2.0
+ * Version: 0.2.1
  * Author: Mehul Gohil
  * Author URI: https://mehulgohil.com
  * License: GPL2

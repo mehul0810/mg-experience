@@ -16,6 +16,7 @@ $GLOBALS['mg_test_option_updates'] = array();
 $GLOBALS['mg_test_rewrite_flushes'] = array();
 $GLOBALS['mg_test_post_types'] = array();
 $GLOBALS['mg_test_taxonomies'] = array();
+$GLOBALS['mg_test_actions'] = array();
 $GLOBALS['mg_test_post_meta'] = array();
 $GLOBALS['mg_test_meta_updates'] = array();
 $GLOBALS['mg_test_meta_deletes'] = array();
@@ -25,6 +26,13 @@ $GLOBALS['mg_test_can_edit'] = true;
 require_once dirname( __DIR__ ) . '/vendor/autoload.php';
 
 function add_action( $hook_name, $callback, $priority = 10, $accepted_args = 1 ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed
+	$GLOBALS['mg_test_actions'][] = array(
+		'hook'          => $hook_name,
+		'callback'      => $callback,
+		'priority'      => $priority,
+		'accepted_args' => $accepted_args,
+	);
+
 	return true;
 }
 
