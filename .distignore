@@ -12,4 +12,6 @@
 /phpcs.xml.dist
 /phpunit.xml
 /phpunit.xml.dist
+/.phpunit.result.cache
+/.playwright-cli/
 /README.md

@@ -19,10 +19,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Actions {
 
 	/**
+	 * Increment when content type rewrite rules change.
+	 *
+	 * @var string
+	 */
+	const REWRITE_RULES_VERSION = '3';
+
+	/**
 	 * Connect registrations to WordPress.
 	 */
 	public function __construct() {
 		add_action( 'init', array( $this, 'register_content_types' ) );
+		add_action( 'init', array( $this, 'maybe_flush_rewrite_rules' ), 99 );
 	}
 
 	/**
@@ -35,6 +43,30 @@ class Actions {
 		$this->register_case_studies_post_type();
 		$this->register_products_post_type();
 		$this->register_services_post_type();
+	}
+
+	/**
+	 * Refresh rewrite rules once after a registered route changes.
+	 *
+	 * @return void
+	 */
+	public function maybe_flush_rewrite_rules() {
+		if ( self::REWRITE_RULES_VERSION === get_option( 'mg_experience_rewrite_rules_version' ) ) {
+			return;
+		}
+
+		flush_rewrite_rules( false );
+		$this->mark_rewrite_rules_current();
+	}
+
+	/**
+	 * Record that the current rewrite rules have been generated.
+	 *
+	 * @return void
+	 */
+	public function mark_rewrite_rules_current() {
+		// This one-byte sentinel is read on every request, so keep it in alloptions.
+		update_option( 'mg_experience_rewrite_rules_version', self::REWRITE_RULES_VERSION, true );
 	}
 
 	/**
@@ -88,10 +120,15 @@ class Actions {
 			array(
 				'labels'           => $this->get_post_type_labels( 'Case Study', 'Case Studies' ),
 				'public'           => true,
+				'has_archive'      => 'case-studies',
 				'show_in_rest'     => true,
 				'menu_icon'        => 'dashicons-admin-post',
 				'supports'         => array( 'title', 'editor', 'thumbnail', 'custom-fields' ),
-				'rewrite'          => array( 'with_front' => false ),
+				'rewrite'          => array(
+					'slug'       => 'case-studies',
+					'with_front' => false,
+					'feeds'      => false,
+				),
 				'delete_with_user' => false,
 			)
 		);
@@ -108,6 +145,7 @@ class Actions {
 			array(
 				'labels'           => $this->get_post_type_labels( 'Product', 'Products' ),
 				'public'           => true,
+				'has_archive'      => 'products',
 				'show_in_rest'     => true,
 				'menu_icon'        => 'dashicons-admin-post',
 				'supports'         => array( 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields' ),

@@ -2,16 +2,16 @@
 /**
  * Plugin Name: MG Experience
  * Description: A plugin to manage the MG Experience.
- * Version: 0.1.0
+ * Version: 0.2.0
  * Author: Mehul Gohil
- * Author URI: https://mehulgohil.com   
+ * Author URI: https://mehulgohil.com
  * License: GPL2
  * License URI: https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain: mg-experience
  * Domain Path: /languages
  * Requires at least: 5.0
- * Requires PHP: 7.4
- * Tested up to: 6.3
+ * Requires PHP: 8.0
+ * Tested up to: 7.0
  */
 
 namespace MG\Experience;

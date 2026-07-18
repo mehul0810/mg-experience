@@ -1,6 +1,6 @@
 <?php
 /**
- * Breadcrumb placement and structured data.
+ * Breadcrumb placement and structured data provider.
  *
  * @package MG_Experience
  * @since   0.1.0
@@ -14,41 +14,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Adds breadcrumbs to supported singular content and supplies JSON-LD when the
- * rendered breadcrumb block does not already contain BreadcrumbList markup.
+ * Supplies one BreadcrumbList node to the consolidated JSON-LD graph and adds
+ * a visible trail only for the case-study archive, where the theme omits it.
  */
 class Breadcrumbs {
-
-	/**
-	 * Prevent duplicate BreadcrumbList graphs when more than one block renders.
-	 *
-	 * @var bool
-	 */
-	private $schema_rendered = false;
 
 	/**
 	 * Connect breadcrumb functionality to WordPress.
 	 */
 	public function __construct() {
-		add_filter( 'the_content', array( $this, 'add_breadcrumb_block' ), 8 );
 		add_action( 'blocksy:hero:title:after', array( $this, 'render_archive_breadcrumbs' ) );
-		add_filter( 'render_block_blocksy/breadcrumbs', array( $this, 'add_breadcrumb_schema' ), 10, 2 );
-		add_filter( 'render_block_core/breadcrumb', array( $this, 'add_breadcrumb_schema' ), 10, 2 );
-		add_filter( 'render_block_core/breadcrumbs', array( $this, 'add_breadcrumb_schema' ), 10, 2 );
 	}
 
 	/**
-	 * Render breadcrumbs with the archive title on indexable archive templates.
+	 * Render the trail missing from the case-study archive title.
 	 *
 	 * @return void
 	 */
 	public function render_archive_breadcrumbs() {
-		if (
-			! is_home()
-			&& ! is_category()
-			&& ! is_post_type_archive( 'service' )
-			&& ! is_tax( 'product-category' )
-		) {
+		if ( ! is_post_type_archive( 'case-studies' ) ) {
 			return;
 		}
 
@@ -60,55 +44,16 @@ class Breadcrumbs {
 	}
 
 	/**
-	 * Prepend the site's registered breadcrumb block to supported singular pages.
-	 * Existing breadcrumb blocks remain in their editorially chosen position.
+	 * Build a BreadcrumbList node from the same trail used by the visible block.
 	 *
-	 * @param string $content Post content.
-	 * @return string
+	 * @param string $page_url Canonical URL for the current page.
+	 * @return array
 	 */
-	public function add_breadcrumb_block( $content ) {
-		if (
-			is_admin()
-			|| is_feed()
-			|| ! is_singular( array( 'post', 'page', 'case-studies', 'mg-product', 'service' ) )
-			|| is_front_page()
-			|| ! in_the_loop()
-			|| ! is_main_query()
-		) {
-			return $content;
-		}
-
-		if (
-			has_block( 'blocksy/breadcrumbs', $content )
-			|| has_block( 'core/breadcrumb', $content )
-			|| has_block( 'core/breadcrumbs', $content )
-		) {
-			return $content;
-		}
-
-		if ( ! \WP_Block_Type_Registry::get_instance()->is_registered( 'blocksy/breadcrumbs' ) ) {
-			return $content;
-		}
-
-		return do_blocks( '<!-- wp:blocksy/breadcrumbs {"style":{"spacing":{"margin":{"bottom":"var:preset|spacing|30"}}}} /-->' ) . $content;
-	}
-
-	/**
-	 * Append BreadcrumbList JSON-LD only when the block has no native schema.
-	 *
-	 * @param string $block_content Rendered block HTML.
-	 * @param array  $block         Parsed block data.
-	 * @return string
-	 */
-	public function add_breadcrumb_schema( $block_content, $block ) {
-		if ( $this->schema_rendered || '' === trim( $block_content ) || $this->contains_breadcrumb_schema( $block_content ) ) {
-			return $block_content;
-		}
-
+	public function get_schema_node( $page_url ) {
 		$items = $this->get_breadcrumb_items();
 
-		if ( count( $items ) < 2 ) {
-			return $block_content;
+		if ( count( $items ) < 2 || '' === $page_url ) {
+			return array();
 		}
 
 		$item_list = array();
@@ -135,30 +80,14 @@ class Breadcrumbs {
 		}
 
 		if ( count( $item_list ) < 2 ) {
-			return $block_content;
+			return array();
 		}
 
-		$schema = array(
-			'@context'        => 'https://schema.org',
+		return array(
 			'@type'           => 'BreadcrumbList',
+			'@id'             => $page_url . '#breadcrumb',
 			'itemListElement' => $item_list,
 		);
-
-		$this->schema_rendered = true;
-
-		return $block_content . '<script type="application/ld+json" class="mg-experience-breadcrumb-schema">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) . '</script>';
-	}
-
-	/**
-	 * Determine whether the rendered block already supplies BreadcrumbList data.
-	 *
-	 * @param string $block_content Rendered block HTML.
-	 * @return bool
-	 */
-	private function contains_breadcrumb_schema( $block_content ) {
-		return false !== stripos( $block_content, 'schema.org/BreadcrumbList' )
-			|| false !== stripos( $block_content, '"@type":"BreadcrumbList"' )
-			|| false !== stripos( $block_content, '"@type": "BreadcrumbList"' );
 	}
 
 	/**

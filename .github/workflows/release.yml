@@ -29,6 +29,12 @@ jobs:
       - name: Validate Composer configuration
         run: composer validate --no-check-publish
 
+      - name: Install test dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run tests
+        run: composer test
+
       - name: Install production dependencies
         run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
 
@@ -37,9 +43,10 @@ jobs:
         run: |
           tag_version="${GITHUB_REF_NAME#v}"
           plugin_version="$(sed -n 's/^[[:space:]]*\*[[:space:]]*Version:[[:space:]]*//p' mg-experience.php | head -n 1 | tr -d '\r')"
+          constant_version="$(sed -n "s/.*define( 'MG_EXPERIENCE_VERSION', '\([^']*\)' ).*/\1/p" config/constants.php | head -n 1)"
 
-          if [[ "$tag_version" != "$plugin_version" ]]; then
-            echo "Release tag version ($tag_version) does not match plugin version ($plugin_version)."
+          if [[ "$tag_version" != "$plugin_version" || "$tag_version" != "$constant_version" ]]; then
+            echo "Release tag ($tag_version), plugin header ($plugin_version), and runtime constant ($constant_version) must match."
             exit 1
           fi
 
@@ -50,6 +57,17 @@ jobs:
           rsync -a --delete --exclude-from=.distignore ./ "dist/${PLUGIN_SLUG}/"
           cd dist
           zip -qr "${PLUGIN_SLUG}.zip" "${PLUGIN_SLUG}"
+
+      - name: Verify plugin ZIP
+        shell: bash
+        run: |
+          unzip -t "dist/${PLUGIN_SLUG}.zip"
+          test -f "dist/${PLUGIN_SLUG}/mg-experience.php"
+          test -f "dist/${PLUGIN_SLUG}/vendor/autoload.php"
+          test ! -e "dist/${PLUGIN_SLUG}/tests"
+          test ! -e "dist/${PLUGIN_SLUG}/vendor/bin/phpunit"
+          test ! -e "dist/${PLUGIN_SLUG}/.playwright-cli"
+          php -r '$data = json_decode(file_get_contents($argv[1]), true); exit(($data["dev"] ?? true) === false && empty($data["dev-package-names"]) ? 0 : 1);' "dist/${PLUGIN_SLUG}/vendor/composer/installed.json"
 
       - name: Upload ZIP to GitHub release
         env:

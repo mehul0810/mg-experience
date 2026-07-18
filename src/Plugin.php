@@ -51,7 +51,15 @@ final class Plugin {
 	public function register_services() {
 		new Includes\Actions();
 		new Includes\RestApiPrivacy();
-		new Includes\Breadcrumbs();
+		new Includes\RankMathBlocks();
+		new Includes\LegacyRedirects();
+
+		$breadcrumbs    = new Includes\Breadcrumbs();
+		$faq_schema     = new Includes\CoreAccordionFaqSchema();
+		$product_schema = new Includes\ProductSchema();
+		$schema_graph   = new Includes\SchemaGraph( $breadcrumbs, $faq_schema, $product_schema );
+
+		new Includes\SchemaManager( $schema_graph );
 	}
 
 	/**
@@ -69,6 +77,7 @@ final class Plugin {
 		$actions = new Includes\Actions();
 		$actions->register_content_types();
 		flush_rewrite_rules();
+		$actions->mark_rewrite_rules_current();
 	}
 
 	/**
